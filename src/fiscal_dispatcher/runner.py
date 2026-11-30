@@ -70,7 +70,8 @@ class Consumer:
         job_id, lease = job["job_id"], job["lease_token"]
         try:
             response = self.client.post(self.settings.execute_url,
-                headers={"Authorization": "Bearer " + self.settings.service_token},
+                headers={"Authorization": "Bearer " + self.settings.service_token,
+                         "User-Agent": "InovaFiscal-Dispatcher/" + __version__},
                 json={"jobId": job_id, "leaseToken": lease},
                 timeout=self.settings.timeout_seconds, follow_redirects=False)
             if response.status_code not in (200, 202, 409):

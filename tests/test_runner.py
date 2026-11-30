@@ -35,6 +35,7 @@ def test_execution_transports_only_ids_and_service_credential():
     assert c.tick() is True
     assert calls[0][1]["json"] == {"jobId": "job", "leaseToken": "lease"}
     assert not calls[0][1]["follow_redirects"]
+    assert calls[0][1]["headers"]["User-Agent"].startswith("InovaFiscal-Dispatcher/")
     assert len(db.calls) == 1  # settlement belongs to the gateway transaction
 
 

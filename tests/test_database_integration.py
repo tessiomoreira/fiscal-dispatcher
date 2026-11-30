@@ -46,7 +46,7 @@ def enqueue(db, p):
 
 def claim(db, job_id):
     # Isolate this test's job from earlier tests and copied work. No fiscal work is executed.
-    db.execute("update tb_fiscal_outbox set available_at=now()+interval '1 day' where tipo='nfse.emit' and id<>%s", (job_id,))
+    db.execute("update tb_fiscal_outbox set available_at=now()+interval '1 day', lease_until=case when status='leased' then now()+interval '1 day' else lease_until end where tipo='nfse.emit' and id<>%s", (job_id,))
     return db.execute("select fiscal_dispatcher_claim('homologacao',180)").fetchone()[0]
 
 
