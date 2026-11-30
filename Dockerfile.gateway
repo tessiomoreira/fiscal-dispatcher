@@ -1,0 +1,9 @@
+# Build on the verified operational gateway image. Never pull a foreign gateway.
+ARG BASE_IMAGE=vps-fiscal-gateway-nfse:dispatcher-baseline
+FROM ${BASE_IMAGE}
+COPY pyproject.toml /opt/fiscal-dispatcher/pyproject.toml
+COPY src /opt/fiscal-dispatcher/src
+# The operational Ubuntu gateway exposes its own source through PYTHONPATH.
+# Add the extension there without changing its externally managed Python.
+RUN cp -R /opt/fiscal-dispatcher/src/fiscal_dispatcher /app/src/fiscal_dispatcher
+ENV FISCAL_GATEWAY_APP=fiscal_dispatcher.gateway_app:app
