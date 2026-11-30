@@ -5,6 +5,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import uuid
+from urllib.parse import urlsplit,urlunsplit
 
 import psycopg
 import pytest
@@ -121,3 +122,15 @@ def test_runtime_has_no_table_or_execution_access(db):
     assert not db.execute("select has_function_privilege('fiscal_dispatcher_runtime','fiscal_dispatcher_context(uuid,uuid)','EXECUTE')").fetchone()[0]
     assert db.execute("select has_function_privilege('fiscal_dispatcher_runtime','fiscal_dispatcher_claim(text,integer)','EXECUTE')").fetchone()[0]
     assert not db.execute("select has_function_privilege('public','fiscal_dispatcher_enqueue(jsonb)','EXECUTE')").fetchone()[0]
+
+
+def test_pooler_client_can_poll_without_unsupported_startup_options():
+    from fiscal_dispatcher.database import Database
+    value=Path(URL_FILE).read_text().strip()
+    parts=urlsplit(value)
+    if '-pooler.' not in parts.netloc:
+        first,rest=parts.netloc.rsplit('@',1)
+        host,domain=rest.split('.',1)
+        value=urlunsplit((parts.scheme,first+'@'+host+'-pooler.'+domain,parts.path,parts.query,''))
+    result=Database(value).rpc('fiscal_dispatcher_claim','homologacao',180)
+    assert result is None or {'job_id','lease_token'} <= result.keys()

@@ -135,6 +135,10 @@ def main():
         finally:
             server.shutdown()
             server.server_close()
+        # Preserve SIGTERM's conventional exit status after graceful cleanup.
+        # EasyPanel versions using on-failure must restart a health-stopped daemon.
+        if consumer.stop.is_set():
+            raise SystemExit(143)
 
 
 if __name__ == "__main__":

@@ -12,8 +12,8 @@ class Database:
 
     @contextmanager
     def connection(self):
-        with psycopg.connect(self.url, autocommit=True, connect_timeout=10,
-                             options="-c statement_timeout=15000") as connection:
+        # Neon's pooler rejects statement_timeout in startup `options`.
+        with psycopg.connect(self.url, autocommit=True, connect_timeout=10) as connection:
             yield connection
 
     def rpc(self, name: str, *args):
@@ -21,4 +21,6 @@ class Database:
             raise ValueError("invalid RPC")
         placeholders = ",".join(["%s"] * len(args))
         with self.connection() as connection:
-            return connection.execute(f"select public.{name}({placeholders})", args).fetchone()[0]
+            with connection.transaction():
+                connection.execute("set local statement_timeout = '15s'")
+                return connection.execute(f"select public.{name}({placeholders})", args).fetchone()[0]
