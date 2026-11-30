@@ -16,7 +16,7 @@ O recorte da versão 0.1 é emissão comum de NFS-e Nacional direta em **homolog
 Na URL NFS-e atual, acrescentar a opção e uma chave estável:
 
 ```http
-POST /nfse
+POST /nfse/dps
 Authorization: Bearer <access_token>
 Idempotency-Key: pedido-123
 Prefer: respond-async
@@ -64,7 +64,9 @@ No gateway, usar `FISCAL_GATEWAY_APP=fiscal_dispatcher.gateway_app:app`, `NFSE_A
 
 ## EasyPanel e atualização
 
-Serviço App `fiscal/fiscal-dispatcher`, fonte GitHub `tessiomoreira/fiscal-dispatcher`, branch `main`, build path `/`, builder Dockerfile. O auto deploy usa o webhook do EasyPanel para pushes nessa branch.
+Serviço App `fiscal/fiscal-dispatcher`, fonte GitHub `tessiomoreira/fiscal-dispatcher`, branch `main`, build path `/`, builder Dockerfile.
+
+O deploy automático roda no GitHub Actions somente em push da `main`, depois da CI. Como o painel não tem token global do GitHub, a Action aciona o deploy do EasyPanel por SSH com chave exclusiva, usuário sem sudo/Docker e comando forçado que só chama o trigger deste serviço no loopback da VPS. A chave não dá shell, terminal nem encaminhamento de portas. O host SSH é verificado por chave fixada. Nenhuma chave administrativa do EasyPanel fica no GitHub.
 
 A migração é aplicada por operador após testes, nunca automaticamente ao iniciar o consumidor. A integração de gateway/Workers tem instalação própria; alterar o consumidor na `main` não atualiza silenciosamente os motores fiscais.
 
